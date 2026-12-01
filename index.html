@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>10 ශ්‍රේණිය ඉතිහාසය - මාර්ගගත විභාග සහ ප්‍රශ්න බැංකු පද්ධතිය (01 - 10 ඒකක)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS (Excel ගොනු කියවීම සහ සෑදීම සඳහා) -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans Sinhala', 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .option-card {
+      transition: all 0.18s ease;
+    }
+    .option-card:hover:not(.disabled-opt) {
+      transform: translateX(4px);
+    }
+    @media print {
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-slate-900 text-white shadow-lg border-b-4 border-amber-500 no-print">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-3">
+      <div>
+        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400 block">මංපෙත අධ්‍යාපනික ඩිජිටල් පියස • 10 ශ්‍රේණිය</span>
+        <h1 class="text-base md:text-xl font-extrabold leading-tight">10 ශ්‍රේණිය ඉතිහාසය (01 - 10 ඒකක) විභාග පද්ධතිය</h1>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <div id="cloud-status" class="flex items-center gap-1.5 text-xs bg-slate-800 px-3 py-1.5 rounded-full border border-slate-700">
+          <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="status-text" class="text-slate-300 font-medium">දත්ත පූරණය වෙමින්...</span>
+        </div>
+
+        <button onclick="openFeedbackModal()" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3 py-2 rounded-lg shadow transition">
+          💬 අදහස් / යෝජනා
+        </button>
+
+        <button onclick="toggleTeacherAuth()" id="teacher-btn" class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold px-3.5 py-2 rounded-lg shadow transition">
+          🔐 ගුරු පාලක පුවරුව
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+    <!-- Resume Draft Banner -->
+    <div id="resume-banner" class="hidden mb-6 bg-emerald-50 border-l-4 border-emerald-600 p-4 rounded-r-xl shadow-sm max-w-3xl mx-auto">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="font-bold text-emerald-950 text-sm">🔄 අතරමග නතර වූ විභාගයක් හමු විය!</h3>
+          <p id="resume-info-text" class="text-xs text-emerald-800 mt-0.5"></p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="resumeSavedExam()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-lg shadow">
+            නැවත එතැන් සිට අරඹන්න
+          </button>
+          <button onclick="discardSavedExam()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold px-3 py-2 rounded-lg">
+            ඉවත් කරන්න
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 1: Student Registration & Unit Selection -->
+    <section id="setup-view" class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 md:p-8 max-w-3xl mx-auto">
+      <div class="text-center border-b border-slate-200 pb-5 mb-6">
+        <span class="inline-block bg-blue-100 text-blue-800 text-xs font-bold px-3 py-1 rounded-full mb-2">අ.පො.ස. (සා.පෙළ) විෂය නිර්දේශය • ආරක්ෂිත පද්ධතිය</span>
+        <h2 class="text-2xl font-extrabold text-slate-800">මාර්ගගත බහුවරණ පරීක්ෂණයට පිවිසෙන්න</h2>
+        <p class="text-sm text-slate-500 mt-1">ඔබගේ තොරතුරු ඇතුළත් කර අදාළ ඒකකය තෝරාගෙන ප්‍රශ්න පත්‍රය ආරම්භ කරන්න.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">සිසුවාගේ සම්පූර්ණ නම *</label>
+          <input type="text" id="student-name" placeholder="උදා: කසුන් පෙරේරා" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">පාසල සහ පන්තිය *</label>
+          <input type="text" id="student-school" placeholder="උදා: සාන්ත අන්තෝනි විදුහල - 10 A" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">වර්ෂය</label>
+          <input type="number" id="exam-year" value="2026" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none text-sm">
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">පාඩම / ඒකකය තෝරන්න (01 - 10 ඒකක) *</label>
+          <select id="unit-select" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none text-sm bg-white font-medium">
+            <option value="">-- ඒකකයක් තෝරන්න --</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 mb-6 flex flex-wrap justify-between items-center gap-3 text-xs text-slate-600">
+        <div>⏱️ නියමිත කාලය: <strong id="display-time" class="text-slate-900">විනාඩි 60</strong></div>
+        <div>📝 තෝරාගත් ඒකකයේ ප්‍රශ්න ගණන: <strong id="display-qcount" class="text-blue-700">0</strong></div>
+        <div>🏆 'A' සාමාර්ථ සීමාව: <strong id="display-agrade" class="text-emerald-700">75%</strong></div>
+      </div>
+
+      <button onclick="startExam()" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-extrabold py-3.5 rounded-xl shadow-lg transition text-base flex justify-center items-center gap-2">
+        🚀 පරීක්ෂණය ආරම්භ කරන්න
+      </button>
+    </section>
+
+    <!-- VIEW 2: Active Quiz View -->
+    <section id="quiz-view" class="hidden">
+      <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-4 mb-6 sticky top-16 z-30 flex flex-wrap justify-between items-center gap-3">
+        <div>
+          <span id="quiz-unit-badge" class="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-md border border-blue-200">ඒකකය 01</span>
+          <h2 id="quiz-unit-title" class="text-base md:text-lg font-extrabold text-slate-800 mt-1">ඉතිහාසය හැදෑරීමේ මූලාශ්‍ර</h2>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <div class="text-right">
+            <span class="text-[11px] text-slate-500 block">පිළිතුරු සැපයූ ගණන</span>
+            <span id="answered-counter" class="text-sm font-extrabold text-emerald-600">0 / 0</span>
+          </div>
+          <div class="bg-slate-900 text-amber-400 px-4 py-2 rounded-xl font-mono text-lg font-black shadow-inner">
+            ⏱️ <span id="timer-display">60:00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 mb-6">
+        <p class="text-xs font-bold text-slate-500 mb-2">ප්‍රශ්න අංක වෙත ඉක්මනින් පිවිසෙන්න:</p>
+        <div id="quick-nav-grid" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div id="questions-list" class="space-y-5"></div>
+
+      <div class="mt-8 bg-white rounded-2xl shadow-md border border-slate-200 p-6 text-center">
+        <p class="text-sm text-slate-600 mb-4">සියලු ප්‍රශ්න පරීක්ෂා කර අවසන් නම් පහත බොත්තම ඔබා ප්‍රතිඵල ලබා ගන්න.</p>
+        <button id="submit-exam-btn" onclick="submitExam(false)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-10 py-3.5 rounded-xl shadow-lg transition text-base">
+          ✅ පිළිතුරු පත්‍රය යොමු කරන්න (Submit)
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 3: Results View -->
+    <section id="results-view" class="hidden bg-white rounded-2xl shadow-xl border border-slate-200 p-6 md:p-8 max-w-4xl mx-auto">
+      <div class="text-center border-b border-slate-200 pb-6 mb-6">
+        <span class="inline-block bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full mb-2">විභාග ප්‍රතිඵල වාර්තාව</span>
+        <h2 id="res-student-name" class="text-2xl font-extrabold text-slate-800">සිසුවාගේ නම</h2>
+        <p id="res-unit-info" class="text-sm text-slate-500 mt-1">ඒකකය</p>
+        <p id="save-sync-msg" class="text-xs font-bold text-emerald-700 mt-2">✅ ඔබගේ ප්‍රතිඵල Google Sheets වාර්තාවට සාර්ථකව ඇතුළත් විය!</p>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 text-center">
+          <span class="text-xs font-bold text-blue-700 block">ලබාගත් ලකුණු</span>
+          <span id="res-score" class="text-2xl md:text-3xl font-black text-blue-950 mt-1 block">0 / 0</span>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-center">
+          <span class="text-xs font-bold text-emerald-700 block">ප්‍රතිශතය</span>
+          <span id="res-percent" class="text-2xl md:text-3xl font-black text-emerald-950 mt-1 block">0%</span>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-center">
+          <span class="text-xs font-bold text-amber-700 block">සාමාර්ථය</span>
+          <span id="res-grade" class="text-2xl md:text-3xl font-black text-amber-950 mt-1 block">-</span>
+        </div>
+        <div class="bg-purple-50 border border-purple-200 rounded-xl p-4 text-center">
+          <span class="text-xs font-bold text-purple-700 block">ගත වූ කාලය</span>
+          <span id="res-time" class="text-2xl md:text-3xl font-black text-purple-950 mt-1 block">0s</span>
+        </div>
+      </div>
+
+      <h3 class="font-extrabold text-slate-800 text-lg mb-4 border-b pb-2">📋 නිවැරදි පිළිතුරු සමාලෝචනය</h3>
+      <div id="review-container" class="space-y-4 mb-8"></div>
+
+      <div class="flex flex-wrap justify-center gap-3 no-print">
+        <button onclick="resetToHome()" class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-6 py-3 rounded-xl shadow">
+          🔄 වෙනත් ඒකකයක් තෝරන්න
+        </button>
+        <button onclick="window.print()" class="bg-slate-700 hover:bg-slate-800 text-white font-bold px-6 py-3 rounded-xl shadow">
+          🖨️ ප්‍රතිඵල මුද්‍රණය කරන්න
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 4: Teacher Admin Panel -->
+    <section id="teacher-panel" class="hidden bg-white rounded-2xl shadow-xl border border-slate-200 p-6">
+      <div class="flex flex-wrap justify-between items-center border-b border-slate-200 pb-4 mb-6 gap-3">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-800">🛠️ ගුරු පාලක පුවරුව (Secure Admin & Excel Importer)</h2>
+          <p class="text-xs text-slate-500">Excel මගින් ප්‍රශ්න 40 බැගින් ඇතුළත් කර Google Sheets වෙත ස්ථිරවම සුරකින්න.</p>
+        </div>
+        <button onclick="closeTeacherPanel()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-4 py-2 rounded-lg">
+          ✖ පාලක පුවරුව වසන්න
+        </button>
+      </div>
+
+      <!-- Admin Tabs -->
+      <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3 mb-6">
+        <button onclick="switchAdminTab('qb')" id="tab-qb" class="admin-tab bg-blue-700 text-white text-xs font-bold px-4 py-2 rounded-lg">📚 ප්‍රශ්න බැංකුව & Excel එක් කිරීම</button>
+        <button onclick="switchAdminTab('results')" id="tab-results" class="admin-tab bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2 rounded-lg">📊 සිසුන්ගේ ප්‍රතිඵල</button>
+        <button onclick="switchAdminTab('feedback')" id="tab-feedback" class="admin-tab bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2 rounded-lg">💬 සිසුන්ගේ අදහස්</button>
+        <button onclick="switchAdminTab('settings')" id="tab-settings" class="admin-tab bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2 rounded-lg">⚙️ පද්ධති සැකසුම් & URL</button>
+      </div>
+
+      <!-- Tab 1: Question Bank Editor & Excel Upload -->
+      <div id="admin-tab-qb">
+        <!-- Excel Import Box -->
+        <div class="bg-emerald-50 border-2 border-emerald-300 p-4 rounded-xl mb-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-extrabold text-emerald-950">📊 Excel ගොනුවකින් ඒකකයකට ප්‍රශ්න 40ක් එකවර ඇතුළත් කරන්න</h3>
+              <p class="text-xs text-emerald-800 mt-0.5">තෝරාගත් ඒකකයට අදාළ Excel (.xlsx / .xls) ගොනුව තෝරන්න. එය ස්වයංක්‍රීයව Google Sheets වෙත ස්ථිරවම සුරැකේ.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="downloadSampleExcel()" class="bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-400 text-xs font-bold px-3.5 py-2.5 rounded-lg shadow-xs">
+                📄 Excel ආකෘතිය (Sample) බාගන්න
+              </button>
+              <label class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold px-4 py-2.5 rounded-lg shadow cursor-pointer flex items-center gap-1.5">
+                📥 Excel මගින් ප්‍රශ්න එක් කරන්න
+                <input type="file" id="excel-file-input" accept=".xlsx, .xls, .csv" onchange="handleExcelUpload(event)" class="hidden">
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Unit Selector & Manual Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 mb-5">
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="text-xs font-bold text-slate-700">ඒකකය තෝරන්න:</label>
+            <select id="admin-unit-select" onchange="renderAdminQuestions()" class="px-3 py-2 rounded-lg border border-slate-300 text-sm font-bold bg-white">
+              <option value="1">01. ඉතිහාසය හැදෑරීමේ මූලාශ්‍ර</option>
+              <option value="2">02. ශ්‍රී ලංකාව ජනාවාස වීම</option>
+              <option value="3">03. ශ්‍රී ලංකාවේ දේශපාලන බලය විකාශනය වීම</option>
+              <option value="4">04. ශ්‍රී ලංකාවේ පැරණි සමාජය</option>
+              <option value="5">05. ශ්‍රී ලංකාවේ පැරණි විද්‍යාව හා තාක්ෂණය</option>
+              <option value="6">06. ඓතිහාසික දැනුම හා භාවිතය</option>
+              <option value="7">07. වියළි කලාපයේ පැරණි ශිෂ්ටාචාරය බිඳවැටීම හා නිරිතදිග රාජධානි</option>
+              <option value="8">08. මහනුවර රාජධානිය</option>
+              <option value="9">09. පුනරුදය</option>
+              <option value="10">10. ශ්‍රී ලංකාව සහ බටහිර ලෝකය</option>
+            </select>
+            <button onclick="addNewQuestion()" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2 rounded-lg">
+              ➕ තනි ප්‍රශ්නයක් එක් කරන්න
+            </button>
+          </div>
+
+          <button id="save-cloud-btn" onclick="saveAllQuestionsToCloud()" class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold px-5 py-2.5 rounded-lg shadow">
+            ☁️ සියලු වෙනස්කම් Google Sheets වෙත ස්ථිරව සුරකින්න
+          </button>
+        </div>
+
+        <div id="admin-questions-container" class="space-y-4"></div>
+      </div>
+
+      <!-- Tab 2: Student Results -->
+      <div id="admin-tab-results" class="hidden">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="font-bold text-slate-800 text-sm">Google Sheets හි සටහන් වූ නවතම ප්‍රතිඵල</h3>
+          <button onclick="fetchAdminReports()" class="bg-slate-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg">🔄 යාවත්කාලීන කරන්න</button>
+        </div>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-100 text-slate-700 font-bold border-b">
+              <tr>
+                <th class="p-3">දිනය / වේලාව</th>
+                <th class="p-3">සිසුවාගේ නම</th>
+                <th class="p-3">පාසල / පන්තිය</th>
+                <th class="p-3">ඒකකය</th>
+                <th class="p-3">ලකුණු</th>
+                <th class="p-3">ප්‍රතිශතය</th>
+                <th class="p-3">සාමාර්ථය</th>
+              </tr>
+            </thead>
+            <tbody id="admin-results-tbody" class="divide-y divide-slate-200">
+              <tr><td colspan="7" class="p-4 text-center text-slate-500">දත්ත පූරණය වෙමින්...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 3: Student Feedback -->
+      <div id="admin-tab-feedback" class="hidden">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="font-bold text-slate-800 text-sm">සිසුන් එවූ අදහස් සහ යෝජනා</h3>
+          <button onclick="fetchAdminReports()" class="bg-slate-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg">🔄 යාවත්කාලීන කරන්න</button>
+        </div>
+        <div id="admin-feedback-list" class="space-y-3"></div>
+      </div>
+
+      <!-- Tab 4: Settings & Web App URL -->
+      <div id="admin-tab-settings" class="hidden max-w-2xl space-y-5">
+        <div class="bg-blue-50 border border-blue-200 p-4 rounded-xl">
+          <label class="block text-xs font-extrabold text-blue-950 mb-1">🔗 Google Apps Script Web App URL</label>
+          <input type="url" id="cfg-script-url" placeholder="https://script.google.com/macros/s/...../exec" class="w-full px-3 py-2 rounded-lg border border-blue-300 text-xs font-mono bg-white">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">විභාග කාලය (විනාඩි)</label>
+            <input type="number" id="cfg-minutes" value="60" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">නව ගුරු පාලක PIN අංකය</label>
+            <input type="password" id="cfg-pin" placeholder="නව PIN අංකය" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-2">සාමාර්ථ සීමා (Grade Thresholds %)</label>
+          <div class="grid grid-cols-4 gap-3">
+            <div>
+              <span class="text-xs font-bold text-emerald-700">A (≥ %)</span>
+              <input type="number" id="cfg-grade-a" value="75" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-sm">
+            </div>
+            <div>
+              <span class="text-xs font-bold text-blue-700">B (≥ %)</span>
+              <input type="number" id="cfg-grade-b" value="65" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-sm">
+            </div>
+            <div>
+              <span class="text-xs font-bold text-amber-700">C (≥ %)</span>
+              <input type="number" id="cfg-grade-c" value="55" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-sm">
+            </div>
+            <div>
+              <span class="text-xs font-bold text-orange-700">S (≥ %)</span>
+              <input type="number" id="cfg-grade-s" value="35" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-sm">
+            </div>
+          </div>
+        </div>
+
+        <button onclick="saveSettings()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-6 py-3 rounded-xl shadow">
+          💾 සැකසුම් සුරකින්න (Save Settings)
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Feedback Modal -->
+  <div id="feedback-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6">
+      <div class="flex justify-between items-center border-b pb-3 mb-4">
+        <h3 class="font-extrabold text-slate-800 text-base">💬 ඔබගේ අදහස් හා යෝජනා එවන්න</h3>
+        <button onclick="closeFeedbackModal()" class="text-slate-400 hover:text-slate-700 font-bold">✖</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">ඔබගේ නම</label>
+          <input type="text" id="fb-name" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">පාසල / පන්තිය</label>
+          <input type="text" id="fb-school" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">අදහස හෝ යෝජනාව *</label>
+          <textarea id="fb-message" rows="3" placeholder="ප්‍රශ්න පත්‍රය පිළිබඳ ඔබගේ අදහස ලියන්න..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"></textarea>
+        </div>
+        <button onclick="submitFeedback()" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl shadow">
+          📤 යෝජනාව යොමු කරන්න
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="bg-slate-900 text-slate-400 text-center py-4 text-xs mt-10 no-print">
+    © 2026 මංපෙත අධ්‍යාපනික ඩිජිටල් පියස | සැකසුම: සම්පත් පතිරණ (ඉතිහාසය ආචාර්ය)
+  </footer>
+
+  <script>
+    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzg32VeNeEzmLdsz-6gOxf3ezJwzIP59lWBhtegONaDbinyqjXlDIoY0EWdXJ7C13fD/exec";
+    let SCRIPT_URL = localStorage.getItem('g10_history_script_url') || DEFAULT_SCRIPT_URL;
+
+    // PIN අංකය කේතයේ නොමැත; ගුරුවරයා ඇතුළත් කළ පසු තාවකාලිකව පමණක් තබා ගනී
+    let verifiedAdminPin = null;
+    let isCloudLoaded = false;
+
+    const DEFAULT_UNIT_TITLES = {
+      "1": "ඉතිහාසය හැදෑරීමේ මූලාශ්‍ර",
+      "2": "ශ්‍රී ලංකාව ජනාවාස වීම",
+      "3": "ශ්‍රී ලංකාවේ දේශපාලන බලය විකාශනය වීම",
+      "4": "ශ්‍රී ලංකාවේ පැරණි සමාජය",
+      "5": "ශ්‍රී ලංකාවේ පැරණි විද්‍යාව හා තාක්ෂණය",
+      "6": "ඓතිහාසික දැනුම හා භාවිතය",
+      "7": "වියළි කලාපයේ පැරණි ශිෂ්ටාචාරය බිඳවැටීම හා නිරිතදිග රාජධානි",
+      "8": "මහනුවර රාජධානිය",
+      "9": "පුනරුදය",
+      "10": "ශ්‍රී ලංකාව සහ බටහිර ලෝකය"
+    };
+
+    let questionBank = {};
+    let appSettings = {
+      minutes: 60,
+      gradeRanges: { A: 75, B: 65, C: 55, S: 35 }
+    };
+
+    let currentExam = {
+      studentName: "",
+      schoolClass: "",
+      year: 2026,
+      unitNo: "",
+      unitTitle: "",
+      questions: [], // Shuffled questions with original option numbers
+      userAnswers: {}, // Key: Question ID (e.g. "Q01"), Value: Original option number (1-4)
+      startTime: null,
+      timerInterval: null,
+      remainingSeconds: 3600
+    };
+
+    // HTML Sanitizer (XSS ආරක්ෂාව සඳහා)
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('cfg-script-url').value = SCRIPT_URL;
+      populateUnitDropdown();
+      checkSavedDraft();
+      loadFromGoogleSheets();
+      document.getElementById('unit-select').addEventListener('change', updateSetupSummary);
+    });
+
+    function setCloudStatus(state, text) {
+      const dot = document.getElementById('status-dot');
+      const label = document.getElementById('status-text');
+      label.textContent = text;
+      dot.className = 'w-2.5 h-2.5 rounded-full ';
+      if (state === 'online') dot.className += 'bg-emerald-400';
+      else if (state === 'loading') dot.className += 'bg-amber-400 animate-pulse';
+      else dot.className += 'bg-rose-400';
+    }
+
+    // සිසුන් සඳහා පිළිතුරු රහිතව දත්ත ලබා ගැනීම (Secure Public Fetch)
+    async function loadFromGoogleSheets() {
+      if (!SCRIPT_URL) return;
+      setCloudStatus('loading', 'Google Sheets සම්බන්ධ වෙමින්...');
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=getPublicData`);
+        const data = await res.json();
+        if (data.status === 'success') {
+          questionBank = data.questions || {};
+          if (data.settings) appSettings = { ...appSettings, ...data.settings };
+          isCloudLoaded = true;
+          applySettingsToUI();
+          populateUnitDropdown();
+          setCloudStatus('online', 'ආරක්ෂිතව සම්බන්ධයි');
+        } else {
+          setCloudStatus('offline', 'දත්ත ලබාගැනීමේ දෝෂයක්');
+        }
+      } catch (err) {
+        console.error(err);
+        setCloudStatus('offline', 'සම්බන්ධතා දෝෂයක්');
+      }
+    }
+
+    function applySettingsToUI() {
+      document.getElementById('display-time').textContent = `විනාඩි ${appSettings.minutes}`;
+      document.getElementById('display-agrade').textContent = `${appSettings.gradeRanges.A}%`;
+      document.getElementById('cfg-minutes').value = appSettings.minutes;
+      document.getElementById('cfg-grade-a').value = appSettings.gradeRanges.A;
+      document.getElementById('cfg-grade-b').value = appSettings.gradeRanges.B;
+      document.getElementById('cfg-grade-c').value = appSettings.gradeRanges.C;
+      document.getElementById('cfg-grade-s').value = appSettings.gradeRanges.S;
+    }
+
+    function populateUnitDropdown() {
+      const sel = document.getElementById('unit-select');
+      const prevVal = sel.value;
+      sel.innerHTML = '<option value="">-- ඒකකයක් තෝරන්න --</option>';
+
+      for (let i = 1; i <= 10; i++) {
+        const key = String(i);
+        const unitData = questionBank[key];
+        const title = (unitData && unitData.unitTitle) ? unitData.unitTitle : DEFAULT_UNIT_TITLES[key];
+        const qCount = (unitData && unitData.questions) ? unitData.questions.length : 0;
+        const opt = document.createElement('option');
+        opt.value = key;
+        opt.textContent = `ඒකකය ${String(i).padStart(2, '0')} - ${title} (${qCount} ප්‍රශ්න)`;
+        sel.appendChild(opt);
+      }
+      if (prevVal) sel.value = prevVal;
+      updateSetupSummary();
+    }
+
+    function updateSetupSummary() {
+      const uNo = document.getElementById('unit-select').value;
+      const qCount = (uNo && questionBank[uNo] && questionBank[uNo].questions) ? questionBank[uNo].questions.length : 0;
+      document.getElementById('display-qcount').textContent = qCount;
+    }
+
+    // Fisher-Yates Shuffle Algorithm
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startExam() {
+      const name = document.getElementById('student-name').value.trim();
+      const school = document.getElementById('student-school').value.trim();
+      const year = document.getElementById('exam-year').value || 2026;
+      const unitNo = document.getElementById('unit-select').value;
+
+      if (!name || !school) {
+        alert('කරුණාකර ඔබගේ නම සහ පාසල / පන්තිය ඇතුළත් කරන්න.');
+        return;
+      }
+      if (!unitNo) {
+        alert('කරුණාකර පාඩම / ඒකකය තෝරන්න.');
+        return;
+      }
+
+      const unitObj = questionBank[unitNo];
+      if (!unitObj || !unitObj.questions || unitObj.questions.length === 0) {
+        alert('තෝරාගත් ඒකකය සඳහා තවමත් ප්‍රශ්න ඇතුළත් කර නොමැත.');
+        return;
+      }
+
+      // ප්‍රශ්න සහ වරණ අහඹු ලෙස මාරු කිරීම (Randomize)
+      const preparedQuestions = shuffleArray(unitObj.questions).map((q, idx) => {
+        const qId = q.id || `Q${idx + 1}`;
+        const mappedOptions = q.options.map((text, oIdx) => ({
+          originalIndex: oIdx + 1,
+          text: text
+        }));
+        return {
+          id: qId,
+          text: q.text,
+          shuffledOptions: shuffleArray(mappedOptions)
+        };
+      });
+
+      currentExam = {
+        studentName: name,
+        schoolClass: school,
+        year: year,
+        unitNo: unitNo,
+        unitTitle: unitObj.unitTitle || DEFAULT_UNIT_TITLES[unitNo],
+        questions: preparedQuestions,
+        userAnswers: {},
+        startTime: Date.now(),
+        timerInterval: null,
+        remainingSeconds: (Number(appSettings.minutes) || 60) * 60
+      };
+
+      saveDraftToLocal();
+      launchExamUI();
+    }
+
+    function launchExamUI() {
+      document.getElementById('quiz-unit-badge').textContent = `ඒකකය ${String(currentExam.unitNo).padStart(2, '0')}`;
+      document.getElementById('quiz-unit-title').textContent = currentExam.unitTitle;
+
+      renderQuestions();
+      updateAnsweredCount();
+
+      document.getElementById('resume-banner').classList.add('hidden');
+      document.getElementById('setup-view').classList.add('hidden');
+      document.getElementById('results-view').classList.add('hidden');
+      document.getElementById('quiz-view').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      startTimer();
+    }
+
+    function renderQuestions() {
+      const listEl = document.getElementById('questions-list');
+      const navEl = document.getElementById('quick-nav-grid');
+      listEl.innerHTML = '';
+      navEl.innerHTML = '';
+
+      currentExam.questions.forEach((q, idx) => {
+        const qNum = idx + 1;
+        const savedAns = currentExam.userAnswers[q.id];
+
+        const navBtn = document.createElement('button');
+        navBtn.id = `nav-pill-${idx}`;
+        navBtn.textContent = String(qNum).padStart(2, '0');
+        navBtn.className = savedAns
+          ? 'w-8 h-8 rounded-lg text-xs font-bold bg-emerald-600 text-white border border-emerald-700 transition'
+          : 'w-8 h-8 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-blue-100 border border-slate-300 transition';
+        navBtn.onclick = () => document.getElementById(`q-card-${idx}`).scrollIntoView({ behavior: 'smooth', block: 'center' });
+        navEl.appendChild(navBtn);
+
+        const card = document.createElement('div');
+        card.id = `q-card-${idx}`;
+        card.className = 'bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-6';
+
+        let optionsHtml = '';
+        q.shuffledOptions.forEach((optObj, displayIdx) => {
+          const displayNum = displayIdx + 1;
+          const isSelected = savedAns === optObj.originalIndex;
+          optionsHtml += `
+            <label id="opt-label-${idx}-${displayNum}" onclick="selectOption(${idx}, '${q.id}', ${optObj.originalIndex}, ${displayNum})" class="option-card flex items-start gap-3 p-3.5 rounded-xl border ${isSelected ? 'border-2 border-blue-600 bg-blue-50' : 'border-slate-200 hover:bg-blue-50/60 hover:border-blue-300'} cursor-pointer">
+              <span class="w-6 h-6 rounded-full ${isSelected ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700 border border-slate-300'} font-bold text-xs flex items-center justify-center shrink-0 mt-0.5" id="opt-badge-${idx}-${displayNum}">${displayNum}</span>
+              <span class="text-sm text-slate-800 leading-relaxed">${escapeHTML(optObj.text)}</span>
+            </label>
+          `;
+        });
+
+        card.innerHTML = `
+          <div class="flex items-start gap-3 mb-4">
+            <span class="bg-blue-900 text-white text-xs font-extrabold px-2.5 py-1 rounded-lg shrink-0 mt-0.5">ප්‍රශ්නය ${String(qNum).padStart(2, '0')}</span>
+            <h3 class="text-base font-bold text-slate-900 leading-relaxed">${escapeHTML(q.text)}</h3>
+          </div>
+          <div class="space-y-2.5">${optionsHtml}</div>
+        `;
+        listEl.appendChild(card);
+      });
+    }
+
+    function selectOption(qIdx, qId, originalOptVal, selectedDisplayNum) {
+      currentExam.userAnswers[qId] = originalOptVal;
+
+      for (let i = 1; i <= 4; i++) {
+        const lbl = document.getElementById(`opt-label-${qIdx}-${i}`);
+        const badge = document.getElementById(`opt-badge-${qIdx}-${i}`);
+        if (i === selectedDisplayNum) {
+          lbl.className = 'option-card flex items-start gap-3 p-3.5 rounded-xl border-2 border-blue-600 bg-blue-50 cursor-pointer';
+          badge.className = 'w-6 h-6 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5';
+        } else {
+          lbl.className = 'option-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-blue-50/60 hover:border-blue-300';
+          badge.className = 'w-6 h-6 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 border border-slate-300';
+        }
+      }
+
+      const pill = document.getElementById(`nav-pill-${qIdx}`);
+      if (pill) {
+        pill.className = 'w-8 h-8 rounded-lg text-xs font-bold bg-emerald-600 text-white border border-emerald-700 transition';
+      }
+      updateAnsweredCount();
+      saveDraftToLocal();
+    }
+
+    function updateAnsweredCount() {
+      const answered = Object.keys(currentExam.userAnswers).length;
+      const total = currentExam.questions.length;
+      document.getElementById('answered-counter').textContent = `${answered} / ${total}`;
+    }
+
+    // Auto-save Draft (Refresh වුවත් දත්ත සුරැකීම)
+    function saveDraftToLocal() {
+      const draft = { ...currentExam, timerInterval: null };
+      localStorage.setItem('g10_exam_draft', JSON.stringify(draft));
+    }
+
+    function checkSavedDraft() {
+      const raw = localStorage.getItem('g10_exam_draft');
+      if (!raw) return;
+      try {
+        const draft = JSON.parse(raw);
+        if (draft && draft.questions && draft.questions.length > 0 && draft.remainingSeconds > 0) {
+          document.getElementById('resume-info-text').textContent =
+            `${draft.studentName} - ඒකකය ${draft.unitNo} (${Object.keys(draft.userAnswers || {}).length}/${draft.questions.length} පිළිතුරු සපයා ඇත)`;
+          document.getElementById('resume-banner').classList.remove('hidden');
+        }
+      } catch (e) {}
+    }
+
+    function resumeSavedExam() {
+      const raw = localStorage.getItem('g10_exam_draft');
+      if (!raw) return;
+      currentExam = JSON.parse(raw);
+      launchExamUI();
+    }
+
+    function discardSavedExam() {
+      localStorage.removeItem('g10_exam_draft');
+      document.getElementById('resume-banner').classList.add('hidden');
+    }
+
+    function startTimer() {
+      if (currentExam.timerInterval) clearInterval(currentExam.timerInterval);
+      updateTimerUI();
+      currentExam.timerInterval = setInterval(() => {
+        currentExam.remainingSeconds--;
+        if (currentExam.remainingSeconds % 5 === 0) saveDraftToLocal();
+        updateTimerUI();
+        if (currentExam.remainingSeconds <= 0) {
+          clearInterval(currentExam.timerInterval);
+          alert('නියමිත කාලය අවසන් විය! ඔබගේ පිළිතුරු ස්වයංක්‍රීයව යොමු කෙරේ.');
+          submitExam(true);
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const mins = Math.floor(Math.max(0, currentExam.remainingSeconds) / 60);
+      const secs = Math.max(0, currentExam.remainingSeconds) % 60;
+      document.getElementById('timer-display').textContent =
+        `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    // Server-Side Grading (උපරිම ආරක්ෂාව)
+    async function submitExam(isAuto) {
+      const answeredCount = Object.keys(currentExam.userAnswers).length;
+      const total = currentExam.questions.length;
+
+      if (!isAuto && answeredCount < total) {
+        if (!confirm(`ඔබ තවමත් පිළිතුරු සපයා ඇත්තේ ප්‍රශ්න ${answeredCount} / ${total} කට පමණි. විභාගය අවසන් කිරීමට අවශ්‍යද?`)) {
+          return;
+        }
+      }
+
+      if (currentExam.timerInterval) clearInterval(currentExam.timerInterval);
+      const btn = document.getElementById('submit-exam-btn');
+      btn.disabled = true;
+      btn.textContent = '⏳ පිළිතුරු පරීක්ෂා කර සුරකිමින් පවතී...';
+
+      const timeTakenSec = Math.round((Date.now() - currentExam.startTime) / 1000);
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // CORS Preflight මඟහැර සැබෑ JSON ප්‍රතිචාරය ලබා ගැනීමට
+          body: JSON.stringify({
+            action: 'submitAndGrade',
+            studentName: currentExam.studentName,
+            schoolClass: currentExam.schoolClass,
+            year: currentExam.year,
+            unitNo: currentExam.unitNo,
+            timeTaken: timeTakenSec,
+            userAnswers: currentExam.userAnswers
+          })
+        });
+
+        const data = await res.json();
+        if (data.status === 'success') {
+          localStorage.removeItem('g10_exam_draft');
+          renderResults(data, timeTakenSec);
+        } else {
+          alert('දෝෂයක්: ' + data.message);
+        }
+      } catch (e) {
+        alert('❌ අන්තර්ජාල සම්බන්ධතා දෝෂයකි. කරුණාකර නැවත Submit බොත්තම ඔබන්න.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✅ පිළිතුරු පත්‍රය යොමු කරන්න (Submit)';
+      }
+    }
+
+    function renderResults(data, timeTakenSec) {
+      document.getElementById('res-student-name').textContent = `${currentExam.studentName} (${currentExam.schoolClass})`;
+      document.getElementById('res-unit-info').textContent = `ඒකකය ${String(currentExam.unitNo).padStart(2, '0')} - ${currentExam.unitTitle}`;
+      document.getElementById('res-score').textContent = `${data.score} / ${data.total}`;
+      document.getElementById('res-percent').textContent = data.percentage;
+      document.getElementById('res-grade').textContent = data.grade;
+      document.getElementById('res-time').textContent = `${timeTakenSec}s`;
+
+      const reviewEl = document.getElementById('review-container');
+      reviewEl.innerHTML = '';
+
+      data.review.forEach((item, idx) => {
+        const rCard = document.createElement('div');
+        rCard.className = `p-4 rounded-xl border ${item.isCorrect ? 'bg-emerald-50/70 border-emerald-200' : 'bg-rose-50/70 border-rose-200'}`;
+        rCard.innerHTML = `
+          <div class="flex justify-between items-start gap-2 mb-2">
+            <span class="font-bold text-sm text-slate-900">${idx + 1}. ${escapeHTML(item.text)}</span>
+            <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full shrink-0 ${item.isCorrect ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">
+              ${item.isCorrect ? '✔ නිවැරදියි' : '✘ වැරදියි'}
+            </span>
+          </div>
+          <p class="text-xs text-slate-700">ඔබගේ පිළිතුර: <strong>${item.userAnswer ? escapeHTML(item.options[item.userAnswer - 1]) : 'පිළිතුරු සපයා නැත'}</strong></p>
+          <p class="text-xs text-emerald-800 mt-0.5">නිවැරදි පිළිතුර: <strong>${escapeHTML(item.options[item.correctAnswer - 1])}</strong></p>
+          ${item.explanation ? `<p class="text-xs text-slate-600 mt-2 bg-white/80 p-2 rounded-lg border border-slate-200">💡 <strong>පැහැදිලි කිරීම:</strong> ${escapeHTML(item.explanation)}</p>` : ''}
+        `;
+        reviewEl.appendChild(rCard);
+      });
+
+      document.getElementById('quiz-view').classList.add('hidden');
+      document.getElementById('results-view').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetToHome() {
+      document.getElementById('results-view').classList.add('hidden');
+      document.getElementById('quiz-view').classList.add('hidden');
+      document.getElementById('setup-view').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // SECURE TEACHER ADMIN PANEL & EXCEL IMPORTER
+    // =========================================================================
+    async function toggleTeacherAuth() {
+      const panel = document.getElementById('teacher-panel');
+      if (!panel.classList.contains('hidden')) {
+        closeTeacherPanel();
+        return;
+      }
+      const entered = prompt('ගුරු පාලක පුවරුවට පිවිසීමට PIN අංකය ඇතුළත් කරන්න:');
+      if (!entered) return;
+
+      setCloudStatus('loading', 'PIN සත්‍යාපනය වෙමින්...');
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'verifyAdmin', pin: entered.trim() })
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          verifiedAdminPin = entered.trim();
+          questionBank = data.questions || {};
+          appSettings = { ...appSettings, ...data.settings };
+          isCloudLoaded = true;
+          applySettingsToUI();
+          setCloudStatus('online', 'ගුරු පාලක මාදිලිය');
+
+          document.getElementById('setup-view').classList.add('hidden');
+          document.getElementById('quiz-view').classList.add('hidden');
+          document.getElementById('results-view').classList.add('hidden');
+          panel.classList.remove('hidden');
+          renderAdminQuestions();
+        } else {
+          setCloudStatus('online', 'ආරක්ෂිතව සම්බන්ධයි');
+          alert('❌ ' + (data.message || 'වැරදි PIN අංකයකි!'));
+        }
+      } catch (e) {
+        setCloudStatus('offline', 'සම්බන්ධතා දෝෂයක්');
+        alert('❌ සත්‍යාපනය අසාර්ථක විය.');
+      }
+    }
+
+    function closeTeacherPanel() {
+      verifiedAdminPin = null;
+      document.getElementById('teacher-panel').classList.add('hidden');
+      document.getElementById('setup-view').classList.remove('hidden');
+      loadFromGoogleSheets(); // නැවත පිළිතුරු රහිත ආරක්ෂිත දත්ත ලබා ගැනීම
+    }
+
+    function switchAdminTab(tab) {
+      ['qb', 'results', 'feedback', 'settings'].forEach(t => {
+        document.getElementById(`admin-tab-${t}`).classList.add('hidden');
+        document.getElementById(`tab-${t}`).className = 'admin-tab bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2 rounded-lg';
+      });
+      document.getElementById(`admin-tab-${tab}`).classList.remove('hidden');
+      document.getElementById(`tab-${tab}`).className = 'admin-tab bg-blue-700 text-white text-xs font-bold px-4 py-2 rounded-lg';
+
+      if (tab === 'results' || tab === 'feedback') fetchAdminReports();
+    }
+
+    // Sample Excel Download
+    function downloadSampleExcel() {
+      const sampleRows = [
+        ["ප්‍රශ්නය", "වරණය 1", "වරණය 2", "වරණය 3", "වරණය 4", "නිවැරදි පිළිතුර (1-4)", "පැහැදිලි කිරීම"],
+        ["ඉතිහාසය හැදෑරීමට උපකාරී වන ප්‍රධාන මූලාශ්‍ර කොටස් දෙක කුමක්ද?", "සාහිත්‍ය හා පුරාවිද්‍යාත්මක මූලාශ්‍ර", "දේශීය හා විදේශීය මූලාශ්‍ර", "ලිඛිත හා අලිඛිත මූලාශ්‍ර", "පාලි හා සංස්කෘත මූලාශ්‍ර", 1, "ඉතිහාස මූලාශ්‍ර ප්‍රධාන වශයෙන් සාහිත්‍ය සහ පුරාවිද්‍යාත්මක ලෙස බෙදේ."],
+        ["මහාවංශය රචනා කරන ලද්දේ කවුරුන් විසින්ද?", "මහානාම හිමි", "බුද්ධඝෝෂ හිමි", "ධම්මකිත්ති හිමි", "තොටගමුවේ ශ්‍රී රාහුල හිමි", 1, "අනුරාධපුර දික්සඳ සෙනෙවියා පිරිවෙනේ වැඩ විසූ මහානාම හිමියන් විසින් රචනා කරන ලදී."]
+      ];
+      const ws = XLSX.utils.aoa_to_sheet(sampleRows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Questions_Template");
+      XLSX.writeFile(wb, "10_Grade_History_Sample.xlsx");
+    }
+
+    // Excel File Upload & Permanent Auto-Save
+    function handleExcelUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const uNo = document.getElementById('admin-unit-select').value;
+      const uTitle = DEFAULT_UNIT_TITLES[uNo];
+
+      const reader = new FileReader();
+      reader.onload = async function (e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+
+          const importedQuestions = [];
+          for (let i = 1; i < rows.length; i++) {
+            const row = rows[i];
+            if (!row || !row[0] || String(row[0]).trim() === '') continue;
+
+            const qText = String(row[0]).trim();
+            const opt1 = String(row[1] || '').trim();
+            const opt2 = String(row[2] || '').trim();
+            const opt3 = String(row[3] || '').trim();
+            const opt4 = String(row[4] || '').trim();
+            const ans = Number(row[5]);
+            const exp = String(row[6] || '').trim();
+
+            if (!opt1 || !opt2 || !opt3 || !opt4 || ![1, 2, 3, 4].includes(ans)) {
+              alert(`⚠️ Excel ගොනුවේ ${i + 1} වන පේළියේ දෝෂයක් ඇත. සියලු වරණ 4 සහ නිවැරදි පිළිතුර (1-4) නිවැරදිව ඇතුළත් කර ඇත්දැයි පරීක්ෂා කරන්න.`);
+              event.target.value = '';
+              return;
+            }
+
+            importedQuestions.push({
+              id: 'Q' + String(importedQuestions.length + 1).padStart(2, '0'),
+              text: qText,
+              options: [opt1, opt2, opt3, opt4],
+              answer: ans,
+              explanation: exp
+            });
+          }
+
+          if (importedQuestions.length === 0) {
+            alert('Excel ගොනුවේ වලංගු ප්‍රශ්න හමු නොවීය.');
+            event.target.value = '';
+            return;
+          }
+
+          const actionChoice = confirm(
+            `Excel ගොනුවෙන් ප්‍රශ්න ${importedQuestions.length}ක් හඳුනා ගන්නා ලදී!\n\n` +
+            `• "OK" එබුවහොත්: ඒකකය ${uNo} හි පැරණි ප්‍රශ්න වෙනුවට මෙම ප්‍රශ්න ${importedQuestions.length} ආදේශ වී ස්ථිරවම සුරැකේ.\n` +
+            `• "Cancel" එබුවහොත්: ක්‍රියාවලිය නතර වේ.`
+          );
+
+          if (!actionChoice) {
+            event.target.value = '';
+            return;
+          }
+
+          questionBank[uNo] = {
+            unitNo: uNo,
+            unitTitle: uTitle,
+            questions: importedQuestions
+          };
+
+          renderAdminQuestions();
+          await saveAllQuestionsToCloud(true);
+        } catch (err) {
+          console.error(err);
+          alert('❌ Excel ගොනුව කියවීමේ දෝෂයකි.');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function renderAdminQuestions() {
+      const uNo = document.getElementById('admin-unit-select').value;
+      if (!questionBank[uNo]) {
+        questionBank[uNo] = { unitNo: uNo, unitTitle: DEFAULT_UNIT_TITLES[uNo], questions: [] };
+      }
+      const container = document.getElementById('admin-questions-container');
+      container.innerHTML = '';
+
+      const qList = questionBank[uNo].questions;
+      if (qList.length === 0) {
+        container.innerHTML = '<p class="text-sm text-slate-500 text-center py-8 bg-slate-50 rounded-xl border border-dashed">මෙම ඒකකය සඳහා තවම ප්‍රශ්න නොමැත. ඉහත ඇති "Excel මගින් ප්‍රශ්න එක් කරන්න" බොත්තම භාවිතා කරන්න.</p>';
+        return;
+      }
+
+      qList.forEach((q, idx) => {
+        q.id = 'Q' + String(idx + 1).padStart(2, '0');
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-xl border border-slate-300 bg-slate-50/70 space-y-3';
+        card.innerHTML = `
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-extrabold text-blue-900 bg-blue-100 px-2.5 py-1 rounded">ප්‍රශ්න අංකය: ${q.id}</span>
+            <button onclick="deleteQuestion('${uNo}', ${idx})" class="text-xs font-bold text-rose-600 hover:underline">🗑️ මකන්න</button>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">ප්‍රශ්නය</label>
+            <textarea onchange="updateQuestionField('${uNo}', ${idx}, 'text', this.value)" rows="2" class="w-full p-2 rounded-lg border border-slate-300 text-sm bg-white">${escapeHTML(q.text)}</textarea>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            ${[0, 1, 2, 3].map(oIdx => `
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-0.5">වරණය ${oIdx + 1}</label>
+                <input type="text" value="${escapeHTML(q.options[oIdx] || '')}" onchange="updateOptionField('${uNo}', ${idx}, ${oIdx}, this.value)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+              </div>
+            `).join('')}
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-emerald-700 mb-1">නිවැරදි පිළිතුර (1 - 4)</label>
+              <select onchange="updateQuestionField('${uNo}', ${idx}, 'answer', Number(this.value))" class="w-full px-2.5 py-1.5 rounded-lg border border-emerald-400 text-xs font-bold bg-white">
+                ${[1, 2, 3, 4].map(n => `<option value="${n}" ${Number(q.answer) === n ? 'selected' : ''}>වරණය ${n}</option>`).join('')}
+              </select>
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">පැහැදිලි කිරීම (විකල්ප)</label>
+              <input type="text" value="${escapeHTML(q.explanation || '')}" onchange="updateQuestionField('${uNo}', ${idx}, 'explanation', this.value)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function addNewQuestion() {
+      const uNo = document.getElementById('admin-unit-select').value;
+      if (!questionBank[uNo]) {
+        questionBank[uNo] = { unitNo: uNo, unitTitle: DEFAULT_UNIT_TITLES[uNo], questions: [] };
+      }
+      questionBank[uNo].questions.push({
+        id: 'Q' + String(questionBank[uNo].questions.length + 1).padStart(2, '0'),
+        text: '',
+        explanation: '',
+        options: ['', '', '', ''],
+        answer: 1
+      });
+      renderAdminQuestions();
+    }
+
+    function deleteQuestion(uNo, idx) {
+      if (!confirm('මෙම ප්‍රශ්නය මැකීමට අවශ්‍යද?')) return;
+      questionBank[uNo].questions.splice(idx, 1);
+      renderAdminQuestions();
+    }
+
+    function updateQuestionField(uNo, idx, field, val) {
+      questionBank[uNo].questions[idx][field] = val;
+    }
+
+    function updateOptionField(uNo, idx, optIdx, val) {
+      questionBank[uNo].questions[idx].options[optIdx] = val;
+    }
+
+    async function saveAllQuestionsToCloud(fromExcel = false) {
+      if (!isCloudLoaded || !verifiedAdminPin) {
+        alert('⚠️ ආරක්ෂක හේතූන් මත නැවත PIN අංකය ඇතුළත් කර පිවිසෙන්න.');
+        return;
+      }
+
+      // Validation: හිස් ප්‍රශ්න තිබේදැයි පරීක්ෂා කිරීම
+      for (let i = 1; i <= 10; i++) {
+        const k = String(i);
+        if (questionBank[k]) {
+          questionBank[k].unitTitle = DEFAULT_UNIT_TITLES[k];
+          for (let q of questionBank[k].questions) {
+            if (!q.text.trim() || q.options.some(o => !String(o).trim())) {
+              alert(`⚠️ ඒකකය ${k} හි හිස් ප්‍රශ්නයක් හෝ හිස් වරණයක් ඇත. කරුණාකර එය සම්පූර්ණ කරන්න.`);
+              return;
+            }
+          }
+        }
+      }
+
+      const btn = document.getElementById('save-cloud-btn');
+      btn.disabled = true;
+      btn.textContent = '⏳ Google Sheets වෙත ස්ථිරව සුරකිමින්...';
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'saveQuestionBank',
+            pin: verifiedAdminPin,
+            units: questionBank
+          })
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          alert(fromExcel
+            ? '✅ Excel ගොනුවේ සියලුම ප්‍රශ්න Google Sheets (QuestionBank_G10) වෙත ස්ථිරවම සුරැකිණි!'
+            : '✅ සියලුම වෙනස්කම් ස්ථිරවම Google Sheets වෙත සුරැකිණි!');
+        } else {
+          alert('❌ දෝෂයකි: ' + data.message);
+        }
+      } catch (e) {
+        alert('❌ Google Sheets වෙත සුරැකීම අසාර්ථක විය. අන්තර්ජාල සම්බන්ධතාව පරීක්ෂා කරන්න.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '☁️ සියලු වෙනස්කම් Google Sheets වෙත ස්ථිරව සුරකින්න';
+      }
+    }
+
+    async function fetchAdminReports() {
+      if (!verifiedAdminPin) return;
+      const tbody = document.getElementById('admin-results-tbody');
+      const fbList = document.getElementById('admin-feedback-list');
+      tbody.innerHTML = '<tr><td colspan="7" class="p-4 text-center">දත්ත පූරණය වෙමින්...</td></tr>';
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'getAdminReports', pin: verifiedAdminPin })
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          tbody.innerHTML = data.results.length > 0
+            ? data.results.map(r => `
+                <tr>
+                  <td class="p-2.5">${escapeHTML(r.timestamp)}</td>
+                  <td class="p-2.5 font-bold">${escapeHTML(r.studentName)}</td>
+                  <td class="p-2.5">${escapeHTML(r.schoolClass)}</td>
+                  <td class="p-2.5">ඒකකය ${escapeHTML(r.unitNo)} - ${escapeHTML(r.unitTitle)}</td>
+                  <td class="p-2.5 font-bold">${r.score} / ${r.total}</td>
+                  <td class="p-2.5">${escapeHTML(r.percentage)}</td>
+                  <td class="p-2.5 font-extrabold text-blue-700">${escapeHTML(r.grade)}</td>
+                </tr>`).join('')
+            : '<tr><td colspan="7" class="p-4 text-center text-slate-500">ප්‍රතිඵල වාර්තා හමු නොවීය.</td></tr>';
+
+          fbList.innerHTML = data.feedback.length > 0
+            ? data.feedback.map(f => `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="flex justify-between text-xs text-slate-500 mb-1">
+                    <strong class="text-slate-800">${escapeHTML(f.studentName)} (${escapeHTML(f.schoolClass)})</strong>
+                    <span>${escapeHTML(f.timestamp)}</span>
+                  </div>
+                  <p class="text-sm text-slate-700">${escapeHTML(f.message)}</p>
+                </div>`).join('')
+            : '<p class="text-xs text-slate-500">අදහස් හෝ යෝජනා නොමැත.</p>';
+        }
+      } catch (e) {
+        tbody.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-rose-600">දත්ත ලබාගැනීමේ දෝෂයක්.</td></tr>';
+      }
+    }
+
+    async function saveSettings() {
+      const url = document.getElementById('cfg-script-url').value.trim();
+      SCRIPT_URL = url;
+      localStorage.setItem('g10_history_script_url', url);
+
+      const newPinInput = document.getElementById('cfg-pin').value.trim();
+      const updatedSettings = {
+        minutes: Number(document.getElementById('cfg-minutes').value) || 60,
+        newPin: newPinInput || verifiedAdminPin,
+        currentPin: verifiedAdminPin,
+        gradeRanges: {
+          A: Number(document.getElementById('cfg-grade-a').value) || 75,
+          B: Number(document.getElementById('cfg-grade-b').value) || 65,
+          C: Number(document.getElementById('cfg-grade-c').value) || 55,
+          S: Number(document.getElementById('cfg-grade-s').value) || 35
+        }
+      };
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'saveSettings', ...updatedSettings })
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          verifiedAdminPin = updatedSettings.newPin;
+          appSettings.minutes = updatedSettings.minutes;
+          appSettings.gradeRanges = updatedSettings.gradeRanges;
+          applySettingsToUI();
+          alert('✅ සැකසුම් ස්ථිරවම Google Sheets වෙත සුරැකිණි!');
+        } else {
+          alert('❌ දෝෂයකි: ' + data.message);
+        }
+      } catch (e) {
+        alert('❌ සැකසුම් සුරැකීමේ දෝෂයක්.');
+      }
+    }
+
+    function openFeedbackModal() {
+      document.getElementById('fb-name').value = document.getElementById('student-name').value;
+      document.getElementById('fb-school').value = document.getElementById('student-school').value;
+      document.getElementById('feedback-modal').classList.remove('hidden');
+    }
+
+    function closeFeedbackModal() {
+      document.getElementById('feedback-modal').classList.add('hidden');
+    }
+
+    async function submitFeedback() {
+      const name = document.getElementById('fb-name').value.trim() || 'නිර්නාමික සිසුවෙක්';
+      const school = document.getElementById('fb-school').value.trim() || '-';
+      const message = document.getElementById('fb-message').value.trim();
+
+      if (!message) {
+        alert('කරුණාකර ඔබගේ අදහස ඇතුළත් කරන්න.');
+        return;
+      }
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'saveFeedback',
+            studentName: name,
+            schoolClass: school,
+            message: message
+          })
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          alert('✅ ඔබගේ අදහස සාර්ථකව යොමු කරන ලදී. ස්තූතියි!');
+          document.getElementById('fb-message').value = '';
+          closeFeedbackModal();
+        }
+      } catch (e) {
+        alert('❌ යොමු කිරීමේ දෝෂයක් ඇති විය.');
+      }
+    }
+  </script>
+</body>
+</html>
